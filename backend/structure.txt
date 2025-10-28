@@ -1,0 +1,31 @@
+.
+├── dist
+├── node_modules/
+├── package.json
+├── package-lock.json
+├── README_THIS.md
+├── src
+│   ├── app.ts
+│   ├── common
+│   │   ├── middlewares
+│   │   └── utils
+│   │       └── error.util.ts
+│   ├── config
+│   │   ├── database
+│   │   │   ├── grade.config.ts
+│   │   │   └── index.ts
+│   │   └── env.config.ts
+│   ├── controllers
+│   ├── database
+│   │   └── grade-sequelize.ts
+│   ├── dtos
+│   │   └── create-grade.dto.ts
+│   ├── index.ts
+│   ├── routes
+│   │   └── grade.routes.ts
+│   ├── server.ts
+│   └── services
+├── temp
+│   ├── grades.json
+│   └── notes.json
+└── tsconfig.json
