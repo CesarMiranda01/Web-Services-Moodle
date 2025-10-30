@@ -157,82 +157,56 @@ $this->params['breadcrumbs'][] = $this->title;
     <?php endif; ?>
 
 
-    <?php if (isset($courseResult)): ?>
-        <?php if ($courseResult['success']): ?>
-
-            <div class="course-card">
-                <div class="alert alert-success">
-                    <h4>✅ <?= $courseResult['message'] ?></h4>
-                </div>
-                
-                <div class="row">
-                    <div class="col-md-3">
-                        <?php if (!empty($courseResult['course']['courseimage'])): ?>
-                            <img src="<?= $courseResult['course']['courseimage'] ?>" 
-                                 alt="Course Image" 
-                                 class="course-image">
-                        <?php else: ?>
-                            <div style="background: #e9ecef; height: 150px; border-radius: 8px; display: flex; align-items: center; justify-content: center;">
-                                📚 Sin imagen
-                            </div>
-                        <?php endif; ?>
-                    </div>
-                    <div class="col-md-9">
-                        <h4><?= Html::encode($courseResult['course']['fullname']) ?></h4>
-                        <table class="table table-bordered">
-                            <tr>
-                                <th>ID:</th>
-                                <td><?= $courseResult['course']['id'] ?></td>
-                            </tr>
-                            <tr>
-                                <th>Fullname:</th>
-                                <td><?= Html::encode($courseResult['course']['fullname']) ?></td>
-                            </tr>
-                            <tr>
-                                <th>Shortname:</th>
-                                <td><?= Html::encode($courseResult['course']['shortname']) ?></td>
-                            </tr>
-                            <tr>
-                                <th>Display Name:</th>
-                                <td><?= Html::encode($courseResult['course']['displayname']) ?></td>
-                            </tr>
-                            <tr>
-                                <th>ID Number:</th>
-                                <td><?= Html::encode($courseResult['course']['idnumber']) ?></td>
-                            </tr>
-                            <tr>
-                                <th>Categoría:</th>
-                                <td> (Id: <?= $courseResult['course']['categoryid'] ?>) <?= Html::encode($courseResult['course']['categoryname'])?> </td>
-                            </tr>
-                        </table>
-                    </div>
-                </div>
-            </div>
-        <?php else: ?>
-            <!-- Curso no encontrado -->
-            <div class="course-card">
-                <div class="alert alert-warning">
-                    <h4>❌ <?= $courseResult['message'] ?></h4>
-                </div>
-                <p>No se encontró ningún curso con el ID Number: <strong><?= Html::encode($model->idnumber) ?></strong></p>
-            </div>
-        <?php endif; ?>
-    <?php endif; ?>
-
-
     <?php if (isset($courseResult) && $courseResult['success']): ?>
     <div class="text-center mt-4">
-        <?= Html::beginForm(['site/update-grades'], 'post', ['style' => 'display: inline;']) ?>
+        <?= Html::beginForm(['site/update-grades'], 'post', [
+            'id' => 'update-grades-form',
+            'style' => 'display: inline;'
+        ]) ?>
             <?= Html::hiddenInput('courseId', $courseResult['course']['id']) ?>
             <?= Html::hiddenInput('idNumber', $courseResult['course']['idnumber']) ?>
-            <?= Html::submitButton('📊 Actualizar Notas', [
+            <?= Html::submitButton('Actualizar Notas', [
+                'id' => 'update-grades-btn',
                 'class' => 'btn btn-warning btn-lg',
                 'data' => [
-                    'confirm' => '¿Estás seguro de actualizar las notas para el curso: ' . $courseResult['course']['fullname'] . '?'
+                    'confirm' => '¿Estás seguro de actualizar las notas para el curso: ' . $courseResult['course']['fullname'] . '?',
+                    'loading-text' => '<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> Procesando...'
                 ]
             ]) ?>
         <?= Html::endForm() ?>
     </div>
+
+    <?php
+
+    $this->registerJs(<<<JS
+    $(document).ready(function() {
+        $('#update-grades-form').on('submit', function() {
+            var btn = $('#update-grades-btn');
+            var originalText = btn.html();
+            var loadingText = btn.data('loading-text');
+            
+
+            btn.prop('disabled', true);
+            btn.html(loadingText);
+            
+            btn.data('original-text', originalText);
+            
+
+            return true;
+        });
+        
+        $(document).on('ajaxComplete', function() {
+            var btn = $('#update-grades-btn');
+            if (btn.prop('disabled')) {
+                var originalText = btn.data('original-text');
+                btn.prop('disabled', false);
+                btn.html(originalText);
+            }
+        });
+    });
+    JS
+    );
+    ?>
     <?php endif; ?>
 
 
